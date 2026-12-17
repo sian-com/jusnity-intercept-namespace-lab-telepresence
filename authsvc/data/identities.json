@@ -1,0 +1,38 @@
+{
+  "_note": "教材用の架空の身元。トークンはデモ用の固定値で、実在のサービスの資格情報ではない。",
+  "identities": [
+    {
+      "token": "lab-tok-dev-a-7f3c",
+      "username": "dev-a",
+      "groups": ["team-a-devs"],
+      "grants": [{"namespace": "team-a", "verb": "create", "resource": "pods", "subresource": "portforward"}]
+    },
+    {
+      "token": "lab-tok-dev-b-91d2",
+      "username": "dev-b",
+      "groups": ["team-b-devs"],
+      "grants": [{"namespace": "team-b", "verb": "create", "resource": "pods", "subresource": "portforward"}]
+    },
+    {
+      "token": "lab-tok-lead-c04e",
+      "username": "lead-ops",
+      "groups": ["platform-leads"],
+      "grants": [
+        {"namespace": "team-a", "verb": "create", "resource": "pods", "subresource": "portforward"},
+        {"namespace": "team-b", "verb": "create", "resource": "pods", "subresource": "portforward"}
+      ]
+    },
+    {
+      "token": "lab-tok-batch-5b8e",
+      "username": "system:serviceaccount:team-a:batch-runner",
+      "groups": ["system:serviceaccounts", "system:serviceaccounts:team-a"],
+      "grants": []
+    },
+    {
+      "token": "lab-tok-dev-b-old-2025",
+      "username": "dev-b",
+      "groups": ["team-b-devs"],
+      "revoked": true
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+name: jusnity-intercept-namespace-lab
+
+# 教材用の最小構成（架空データのみ・127.0.0.1 限定）。
+#   relay   : 開発用の中継サービス（ホストへは 127.0.0.1 だけに公開）
+#   authsvc : 模擬の身元確認サービス（トークンの確認・操作の権限の確認）
+#   pod-a   : 架空の業務 Pod（名前空間 team-a の orders-api）
+#   pod-b   : 架空の業務 Pod（名前空間 team-b の payroll-api）
+# authsvc・pod-a・pod-b は内部ネットワーク（internal: true）だけにつなぎ、外へ出られない。
+
+x-healthcheck: &py-health
+  interval: 2s
+  timeout: 3s
+  retries: 30
+
+services:
+  authsvc:
+    build: ./authsvc
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      <<: *py-health
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=2)"]
+
+  pod-a:
+    build: ./workload
+    environment:
+      POD_PROFILE: team-a
+      POD_NAMESPACE: team-a
+      POD_WORKLOAD: orders-api
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      <<: *py-health
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+
+  pod-b:
+    build: ./workload
+    environment:
+      POD_PROFILE: team-b
+      POD_NAMESPACE: team-b
+      POD_WORKLOAD: payroll-api
+    networks: [backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      <<: *py-health
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+
+  relay:
+    build: ./relay
+    environment:
+      AUTHSVC_URL: http://authsvc:9000
+      MANAGED_NAMESPACES: team-a,team-b
+      WORKLOADS: team-a/orders-api=http://pod-a:8080,team-b/payroll-api=http://pod-b:8080
+    depends_on:
+      authsvc:
+        condition: service_healthy
+      pod-a:
+        condition: service_healthy
+      pod-b:
+        condition: service_healthy
+    networks: [frontend, backend]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    ports:
+      - "127.0.0.1:${LAB_PORT:-48440}:8080"
+
+networks:
+  frontend: {}
+  backend:
+    internal: true
