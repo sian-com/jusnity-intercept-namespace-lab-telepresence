@@ -8,7 +8,7 @@
     POST /review/token   {"spec": {"token": "..."}}
     POST /review/access  {"spec": {"user": "...", "groups": [...],
                                     "resourceAttributes": {"namespace", "verb", "resource", "subresource"}}}
-- 127.0.0.1:9001（コンテナの中からだけ届く管理用。演習の検証スクリプトが身元を足すのに使う）
+- 127.0.0.1:9001（コンテナの中からだけ届く管理用。教材の採点・検証用に、架空の身元を足す・失効させるのに使う）
     POST /admin/identities  {"token", "username", "groups", "grants": [...]}
     POST /admin/revoke      {"token"}
 """

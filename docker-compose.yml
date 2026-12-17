@@ -1,4 +1,4 @@
-name: jusnity-intercept-namespace-lab
+name: jusnity-intercept-namespace-lab-main
 
 # 教材用の最小構成（架空データのみ・127.0.0.1 限定）。
 #   relay   : 開発用の中継サービス（ホストへは 127.0.0.1 だけに公開）
